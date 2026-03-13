@@ -63,7 +63,7 @@ export class Game extends Scene
         physics.world.on('worldbounds', (body: Phaser.Physics.Arcade.Body, up: boolean, down: boolean, left: boolean, right: boolean) => {
             const gameObject = body.gameObject;
             if (down && gameObject instanceof Ball) {
-                body.gameObject.destroy();
+                this.killBall(gameObject);
             }
         });
 
@@ -78,6 +78,10 @@ export class Game extends Scene
         this.balls = this.balls.filter(b => b.active);
         this.balls.forEach(ball => ball.update());
         this.blocks.forEach(block => block.update());
+
+        if (this.balls.every(ball => !ball.active)) {
+            this.scene.start('GameOver');
+        }
     }
     
     addBall() {
@@ -126,6 +130,10 @@ export class Game extends Scene
                 }
             });
         }
+    }
+
+    killBall(ball: Ball) {
+        ball.destroy();
     }
 
     changeScene ()
