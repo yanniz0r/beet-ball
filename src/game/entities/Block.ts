@@ -60,6 +60,21 @@ export class Block extends Phaser.GameObjects.Rectangle {
             this.destroy();
             return orb;
         }
+        // Block survived — show a floating "-1" label
+        const label = this.scene.add.text(this.x, this.y, '-1', {
+            fontSize: '14px',
+            color: '#ffffff',
+            stroke: '#000000',
+            strokeThickness: 3,
+        }).setOrigin(0.5, 0.5).setDepth(10);
+        this.scene.tweens.add({
+            targets: label,
+            y: this.y - 40,
+            alpha: 0,
+            duration: 700,
+            ease: 'Cubic.Out',
+            onComplete: () => label.destroy(),
+        });
         return null;
     }
 }
