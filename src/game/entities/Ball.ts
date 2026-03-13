@@ -26,19 +26,14 @@ export class Ball extends Phaser.GameObjects.Arc
         super(scene, 0, 0, BALL_RADIUS, 0, 360, false, color);
 
         scene.add.existing(this);
-        (scene as Phaser.Scene & { physics: Phaser.Physics.Arcade.ArcadePhysics }).physics.add.existing(this);
-
+        const physics = (scene as Phaser.Scene & { physics: Phaser.Physics.Arcade.ArcadePhysics }).physics
+        physics.add.existing(this);
+        
         this.body.setSize(BALL_RADIUS * 2, BALL_RADIUS * 2);
         this.body.setCircle(BALL_RADIUS, 0, 0);
         this.body.setBounce(1, 1);
         this.body.setCollideWorldBounds(true);
-        this.body.world.on('worldbounds', (body: Phaser.Physics.Arcade.Body) => {
-            if (body.gameObject === this && body.blocked.down) {
-                this.trail.destroy();
-                this.destroy();
-            }
-        });
-
+        this.body.onWorldBounds = true;
         this.body.setMaxVelocity(BALL_SPEED * 2, BALL_SPEED * 2);
 
         ensureTrailTexture(scene);
@@ -67,8 +62,7 @@ export class Ball extends Phaser.GameObjects.Arc
             return;
         }
         if (this.active && this.y - BALL_RADIUS > this.scene.scale.height)
-        {
-            this.trail.destroy();
+        {            this.trail.destroy();
             this.destroy();
         }
     }

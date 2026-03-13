@@ -59,6 +59,14 @@ export class Game extends Scene
             this.balls.forEach(b => b.launch());
         });
 
+        const physics = (this as Phaser.Scene & { physics: Phaser.Physics.Arcade.ArcadePhysics }).physics
+        physics.world.on('worldbounds', (body: Phaser.Physics.Arcade.Body, up: boolean, down: boolean, left: boolean, right: boolean) => {
+            const gameObject = body.gameObject;
+            if (down && gameObject instanceof Ball) {
+                body.gameObject.destroy();
+            }
+        });
+
         this.addBall();
 
         EventBus.emit('current-scene-ready', this);
@@ -97,7 +105,8 @@ export class Game extends Scene
     }
 
     addExplosiveBall() {
-        const ball = new ExplosiveBall(this, this.padel);
+        const ball = new ExplosiveBall(this);
+        ball.attachToPadel(this.padel);
         this.balls.push(ball);
         this.physics.add.collider(ball, this.padel, () =>
         {
