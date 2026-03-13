@@ -1,0 +1,23 @@
+{
+  "comment": "Block types — N: normal, T: tough (2 hp), I: indestructible. blockHeight = blockWidth / 3. originX/Y are the CENTER of cell [0][0].",
+  "blockWidth": 80,
+  "originX": 72,
+  "originY": 50,
+  "grid": [
+    ["T","T","T","T","T","T","T","T","T","T","T","T"],
+    ["T","N","N","N","N","N","N","N","N","N","N","T"],
+    ["T","N","T","N","N","T","T","N","N","T","N","T"],
+    ["T","N","N","T","N","N","N","N","T","N","N","T"],
+    ["T","N","T","N","T","N","N","T","N","T","N","T"],
+    ["T","N","N","N","N","N","N","N","N","N","N","T"],
+    ["T","N","N","N","N","N","N","N","N","N","N","T"],
+    ["T","N","N","N","N","N","N","N","N","N","N","T"],
+    ["T","N","N","N","N","N","N","N","N","N","N","T"],
+    ["T","N","N","T","N","T","T","N","T","N","N","T"],
+    ["T","N","T","N","N","N","N","N","N","T","N","T"],
+    ["T","N","N","N","T","N","N","T","N","N","N","T"],
+    ["T","N","N","T","N","N","N","N","T","N","N","T"],
+    ["T","N","N","N","N","N","N","N","N","N","N","T"],
+    ["I","I","I","I","I","N","N","I","I","I","I","I"]
+  ]
+}
