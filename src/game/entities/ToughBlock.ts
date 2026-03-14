@@ -18,7 +18,7 @@ export class ToughBlock extends Block
         // If still alive (health was > 0 after the decrement), update the tint
         if (this.active && this.health > 0)
         {
-            this.setFillStyle(TOUGH_COLOR_DAMAGED);
+            this.setBlockColor(TOUGH_COLOR_DAMAGED);
         }
         return orb;
     }
