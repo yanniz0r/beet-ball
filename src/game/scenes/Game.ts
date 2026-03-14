@@ -8,6 +8,7 @@ import { IndestructibleBlock } from '../entities/IndestructibleBlock';
 import { ExplosiveBall } from '../entities/ExplosiveBall';
 import { HeartsDisplay } from '../entities/HeartsDisplay';
 import { PlayerHealth } from '../entities/PlayerHealth';
+import { OrbSpawner } from '../entities/OrbSpawner';
 
 interface LevelData {
     blockWidth: number;
@@ -25,7 +26,8 @@ export class Game extends Scene
     balls: Ball[] = [];
     blocks: Block[] = [];
     private heartsDisplay: HeartsDisplay;
-    private playerHealth: PlayerHealth;
+
+    public playerHealth: PlayerHealth;
 
     constructor ()
     {
@@ -65,6 +67,7 @@ export class Game extends Scene
             this.balls.forEach(b => b.launch());
         });
 
+        
         const physics = (this as Phaser.Scene & { physics: Phaser.Physics.Arcade.ArcadePhysics }).physics
         physics.world.on('worldbounds', (body: Phaser.Physics.Arcade.Body, up: boolean, down: boolean, left: boolean, right: boolean) => {
             const gameObject = body.gameObject;
@@ -72,6 +75,7 @@ export class Game extends Scene
                 this.killBall(gameObject);
             }
         });
+        new OrbSpawner(physics, this.padel, this);
 
         this.heartsDisplay = new HeartsDisplay(this, MAX_HEARTS);
         this.playerHealth = new PlayerHealth(MAX_HEARTS, (current) => {
@@ -79,7 +83,7 @@ export class Game extends Scene
         });
         this.heartsDisplay.setValue(this.playerHealth.value);
 
-        this.addBall();
+        this.addNormalBall();
 
         EventBus.emit('current-scene-ready', this);
     }
@@ -99,12 +103,12 @@ export class Game extends Scene
             if (this.playerHealth.value <= 0) {
                 this.scene.start('GameOver');
             } else {
-                this.addBall();
+                this.addNormalBall();
             }
         }
     }
     
-    addBall() {
+    addNormalBall() {
         const newBall = new Ball(this);
         newBall.attachToPadel(this.padel);
         this.balls.push(newBall);
@@ -114,16 +118,7 @@ export class Game extends Scene
         });
         for (const block of this.blocks) {
             this.physics.add.collider(newBall, block, () => {
-                const orb = block.hit(() => {
-                    // 50 % chance the orb spawns an explosive ball
-                    if (Math.random() < 0.5) this.addExplosiveBall();
-                    else this.addBall();
-                });
-                if (orb) {
-                    this.physics.add.overlap(orb, this.padel, () => {
-                        if (orb.active) orb.collect();
-                    });
-                }
+                block.hit();
             });
         }
     }
@@ -138,16 +133,8 @@ export class Game extends Scene
         });
         for (const block of this.blocks) {
             this.physics.add.collider(ball, block, () => {
-                if (!ball.active) return;
-                const orbs = ball.triggerExplosion(this.blocks, () => {
-                    if (Math.random() < 0.5) this.addExplosiveBall();
-                    else this.addBall();
-                });
-                for (const orb of orbs) {
-                    this.physics.add.overlap(orb, this.padel, () => {
-                        if (orb.active) orb.collect();
-                    });
-                }
+                block.hit();
+                ball.triggerExplosion(this.blocks);
             });
         }
     }

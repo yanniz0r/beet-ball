@@ -12,9 +12,9 @@ export class ToughBlock extends Block
     }
 
     /** Override to tint the block darker after the first hit. */
-    hit(onPickup: () => void)
+    hit()
     {
-        const orb = super.hit(onPickup);
+        const orb = super.hit();
         // If still alive (health was > 0 after the decrement), update the tint
         if (this.active && this.health > 0)
         {

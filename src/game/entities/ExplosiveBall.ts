@@ -1,7 +1,5 @@
 import { Ball } from './Ball';
 import { Block } from './Block';
-import { Orb } from './Orb';
-import { Padel } from './Padel';
 
 const EXPLOSION_RADIUS = 150;
 const EXPLOSION_TEXTURE = 'explosion_particle';
@@ -28,10 +26,8 @@ export class ExplosiveBall extends Ball
      * Destroys the ball and damages all active blocks within EXPLOSION_RADIUS.
      * @returns array of any Orbs dropped by destroyed blocks
      */
-    triggerExplosion (blocks: Block[], onPickup: () => void): Orb[]
+    triggerExplosion (blocks: Block[])
     {
-        if (!this.active) return [];
-
         // Visual: big orange/yellow burst
         const emitter = this.scene.add.particles(this.x, this.y, EXPLOSION_TEXTURE, {
             speed: { min: 80, max: 420 },
@@ -49,19 +45,15 @@ export class ExplosiveBall extends Ball
         this.scene.time.delayedCall(750, () => emitter.destroy());
 
         // Hit every block within the radius
-        const orbs: Orb[] = [];
         for (const block of blocks) {
             if (!block.active) continue;
             const dist = Phaser.Math.Distance.Between(this.x, this.y, block.x, block.y);
             if (dist <= EXPLOSION_RADIUS) {
-                const orb = block.hit(onPickup);
-                if (orb) orbs.push(orb);
+                block.hit();
             }
         }
 
         this.trail.destroy();
         this.destroy();
-
-        return orbs;
     }
 }

@@ -1,9 +1,10 @@
-import { Orb } from './Orb';
+import { EventBus } from "../EventBus";
 
 const BLOCK_WIDTH = 80;
 const BLOCK_HEIGHT = BLOCK_WIDTH / 3;
-const ORB_DROP_CHANCE = 0.3;
 const PARTICLE_KEY = 'block_particle';
+
+export const BLOCK_DESTROYED_EVENT = 'block-destroyed';
 
 function ensureParticleTexture(scene: Phaser.Scene) {
     if (!scene.textures.exists(PARTICLE_KEY)) {
@@ -46,19 +47,13 @@ export class Block extends Phaser.GameObjects.Rectangle {
         this.body.setSize(BLOCK_WIDTH, BLOCK_HEIGHT);
     }
 
-    /**
-     * Deducts one health point. If the block is destroyed, optionally drops an Orb.
-     * @param onPickup - callback forwarded to the Orb for when it is caught by the padel
-     * @returns the spawned Orb, or null
-     */
-    hit(onPickup: () => void): Orb | null {
+    hit() {
         spawnParticles(this.scene, this.x, this.y, this.fillColor);
         if (--this.health <= 0) {
-            const orb = Math.random() < ORB_DROP_CHANCE
-                ? new Orb(this.scene, this.x, this.y, onPickup)
-                : null;
+            console.log('Block destroyed at', this.x, this.y);
+            EventBus.emit(BLOCK_DESTROYED_EVENT, this);
             this.destroy();
-            return orb;
+            return;
         }
         // Block survived — show a floating "-1" label
         const label = this.scene.add.text(this.x, this.y, '-1', {

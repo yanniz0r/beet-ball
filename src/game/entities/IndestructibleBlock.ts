@@ -21,7 +21,7 @@ export class IndestructibleBlock extends Block
         ensureChunkTexture(scene);
     }
 
-    hit(_onPickup: () => void): Orb | null
+    hit() 
     {
         // Heavy impact: a burst of slow, heavy chunks that drop with gravity
         const emitter = this.scene.add.particles(this.x, this.y, CHUNK_TEXTURE, {

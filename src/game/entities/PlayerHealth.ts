@@ -24,6 +24,11 @@ export class PlayerHealth {
         }
     }
 
+    add(amount: number): void {
+        this.current = Math.min(this.current + amount, this.max);
+        this.onChange(this.current);
+    }
+
     reset(): void {
         this.current = this.max;
         this.onChange(this.current);
