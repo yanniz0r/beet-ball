@@ -1,4 +1,5 @@
 import { darkenColor, lightenColor } from '../utils/color';
+import { Bullet } from './Bullet';
 
 export const PADDLE_WIDTH = 70;
 export const PADDLE_HEIGHT = 12;
@@ -39,7 +40,8 @@ export class Padel extends Phaser.GameObjects.Image
     declare body: Phaser.Physics.Arcade.StaticBody;
 
     isSticky: boolean = false;
-    gunsActive: boolean = false;
+    gunsActive: boolean = true;
+    private shootLeft: boolean = true;
     private halfW: number;
     private canvasWidth: number;
 
@@ -67,5 +69,32 @@ export class Padel extends Phaser.GameObjects.Image
     resetEffects() {
         this.isSticky = false;
         this.gunsActive = false;
+    }
+
+    shoot(): Bullet {
+        const hw = this.width / 2;
+        const spawnY = this.y - PADDLE_HEIGHT / 2 - 6;
+        const offsetX = this.shootLeft ? -hw : hw;
+        this.shootLeft = !this.shootLeft;
+
+        const flashX = this.x + offsetX;
+        // Construct bullet first so its texture is guaranteed to exist for the flash
+        const bullet = new Bullet(this.scene, flashX, spawnY);
+
+        const flash = this.scene.add.particles(flashX, spawnY, 'bullet_trail', {
+            lifespan: 120,
+            scale: { start: 2.2, end: 0 },
+            alpha: { start: 1, end: 0 },
+            tint: [0xffffff, 0xffee44, 0xff8800],
+            speed: { min: 20, max: 60 },
+            angle: { min: 230, max: 310 },
+            quantity: 10,
+            blendMode: Phaser.BlendModes.ADD,
+            emitting: false,
+        });
+        flash.explode(10);
+        this.scene.time.delayedCall(200, () => flash.destroy());
+
+        return bullet;
     }
 }

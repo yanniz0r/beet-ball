@@ -1,6 +1,6 @@
 import { EventBus } from '../EventBus';
 import { Scene } from 'phaser';
-import { Padel, PADDLE_HEIGHT } from '../entities/Padel';
+import { Padel } from '../entities/Padel';
 import { Ball } from '../entities/Ball';
 import { Block } from '../entities/Block';
 import { ToughBlock } from '../entities/ToughBlock';
@@ -68,9 +68,16 @@ export class Game extends Scene
         this.input.on('pointerdown', () => {
             this.balls.forEach(b => b.launch());
             if (this.padel.gunsActive) {
-                const hw = this.padel.width / 2;
-                this.spawnBullet(-hw);
-                this.spawnBullet(hw);
+                const bullet = this.padel.shoot();
+                for (const block of this.blocks) {
+                    this.physics.add.overlap(bullet, block, () => {
+                        if (bullet.active && block.active) {
+                            block.hit();
+                            bullet.destroy();
+                        }
+                    });
+                }
+                this.bullets.push(bullet);
             }
         });
 
@@ -164,23 +171,6 @@ export class Game extends Scene
     activateGuns() {
         this.padel.gunsActive = true;
         this.time.delayedCall(10000, () => { this.padel.gunsActive = false; });
-    }
-
-    private spawnBullet(offsetX: number) {
-        const bullet = new Bullet(
-            this,
-            this.padel.x + offsetX,
-            this.padel.y - PADDLE_HEIGHT / 2 - 6,
-        );
-        this.bullets.push(bullet);
-        for (const block of this.blocks) {
-            this.physics.add.overlap(bullet, block, () => {
-                if (bullet.active && block.active) {
-                    block.hit();
-                    bullet.destroy();
-                }
-            });
-        }
     }
 
     killBall(ball: Ball) {

@@ -22,7 +22,7 @@ const ORB_TABLE: OrbEntry[] = [
     { weight: 40, create: (scene, x, y) => new NewBallOrb(scene, x, y) },
     { weight: 10, create: (scene, x, y) => new NewExplosiveBallOrb(scene, x, y) },
     { weight: 20, create: (scene, x, y) => new StickyPadelOrb(scene, x, y) },
-    { weight: 100005, create: (scene, x, y) => new GunsOrb(scene, x, y) },
+    { weight: 5, create: (scene, x, y) => new GunsOrb(scene, x, y) },
 ];
 
 export class OrbSpawner {
