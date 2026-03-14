@@ -111,7 +111,7 @@ export class Ball extends Phaser.GameObjects.Arc
     }
 
     onPadelHit(padel: Padel): void {
-        if (padel.isSticky) {
+        if (padel.isSticky && !padel.scene.input.activePointer.isDown) {
             this.attachToPadel(padel);
         } else {
             this.reflectOffPadel(padel.x, padel.width);
