@@ -1,6 +1,8 @@
 import { Padel } from "./Padel";
 
 export const BALL_SPEED = 400;
+const BALL_MAX_SPEED = 900;
+const BALL_ACCELERATION = 5; // units per second
 const BALL_RADIUS = 8;
 const TRAIL_TEXTURE = 'ball_trail_particle';
 
@@ -19,6 +21,7 @@ export class Ball extends Phaser.GameObjects.Arc
     declare body: Phaser.Physics.Arcade.Body;
     protected trail: Phaser.GameObjects.Particles.ParticleEmitter;
     private attachedTo: Phaser.GameObjects.Rectangle | null = null;
+    protected currentSpeed: number = BALL_SPEED;
 
     constructor (scene: Phaser.Scene, color = 0xffffff, trailTint = 0xaaddff)
     {
@@ -34,7 +37,7 @@ export class Ball extends Phaser.GameObjects.Arc
         this.body.setBounce(1, 1);
         this.body.setCollideWorldBounds(true);
         this.body.onWorldBounds = true;
-        this.body.setMaxVelocity(BALL_SPEED * 2, BALL_SPEED * 2);
+        this.body.setMaxVelocity(BALL_MAX_SPEED, BALL_MAX_SPEED);
 
         ensureTrailTexture(scene);
         this.trail = scene.add.particles(0, 0, TRAIL_TEXTURE, {
@@ -54,7 +57,7 @@ export class Ball extends Phaser.GameObjects.Arc
     }
 
     update ()
-    {
+    {   
         if (this.attachedTo)
         {
             // Sit on top of the paddle until launched
@@ -64,6 +67,19 @@ export class Ball extends Phaser.GameObjects.Arc
         if (this.active && this.y - BALL_RADIUS > this.scene.scale.height)
         {            this.trail.destroy();
             this.destroy();
+            return;
+        }
+        // Gradually increase speed over time and normalise velocity to it
+        const delta = this.scene.game.loop.delta / 1000;
+        this.currentSpeed = Math.min(BALL_MAX_SPEED, this.currentSpeed + BALL_ACCELERATION * delta);
+        const vx = this.body.velocity.x;
+        const vy = this.body.velocity.y;
+        const mag = Math.sqrt(vx * vx + vy * vy);
+        if (mag > 0) {
+            this.body.setVelocity(
+                (vx / mag) * this.currentSpeed,
+                (vy / mag) * this.currentSpeed,
+            );
         }
     }
 
@@ -84,8 +100,8 @@ export class Ball extends Phaser.GameObjects.Arc
         const hitOffset = (this.x - padelX) / (padelWidth / 2); // -1 to +1
         const bounceAngle = hitOffset * Phaser.Math.DegToRad(60); // max ±60°
         this.body.setVelocity(
-            Math.sin(bounceAngle) * BALL_SPEED,
-            -Math.abs(Math.cos(bounceAngle) * BALL_SPEED)
+            Math.sin(bounceAngle) * this.currentSpeed,
+            -Math.abs(Math.cos(bounceAngle) * this.currentSpeed)
         );
     }
 
