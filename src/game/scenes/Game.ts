@@ -6,6 +6,8 @@ import { Block } from '../entities/Block';
 import { ToughBlock } from '../entities/ToughBlock';
 import { IndestructibleBlock } from '../entities/IndestructibleBlock';
 import { ExplosiveBall } from '../entities/ExplosiveBall';
+import { HeartsDisplay } from '../entities/HeartsDisplay';
+import { PlayerHealth } from '../entities/PlayerHealth';
 
 interface LevelData {
     blockWidth: number;
@@ -14,12 +16,16 @@ interface LevelData {
     grid: string[][];
 }
 
+const MAX_HEARTS = 3;
+
 export class Game extends Scene
 {
     camera: Phaser.Cameras.Scene2D.Camera;
     padel: Padel;
     balls: Ball[] = [];
-    blocks: Block[] = []
+    blocks: Block[] = [];
+    private heartsDisplay: HeartsDisplay;
+    private playerHealth: PlayerHealth;
 
     constructor ()
     {
@@ -67,6 +73,12 @@ export class Game extends Scene
             }
         });
 
+        this.heartsDisplay = new HeartsDisplay(this, MAX_HEARTS);
+        this.playerHealth = new PlayerHealth(MAX_HEARTS, (current) => {
+            this.heartsDisplay.setValue(current);
+        });
+        this.heartsDisplay.setValue(this.playerHealth.value);
+
         this.addBall();
 
         EventBus.emit('current-scene-ready', this);
@@ -79,8 +91,16 @@ export class Game extends Scene
         this.balls.forEach(ball => ball.update());
         this.blocks.forEach(block => block.update());
 
-        if (this.balls.every(ball => !ball.active)) {
-            this.scene.start('GameOver');
+        const hasActiveBalls = this.balls.some(b => b.active);
+
+        if (!hasActiveBalls) {
+            this.balls = [];
+            this.playerHealth.deduct();
+            if (this.playerHealth.value <= 0) {
+                this.scene.start('GameOver');
+            } else {
+                this.addBall();
+            }
         }
     }
     
