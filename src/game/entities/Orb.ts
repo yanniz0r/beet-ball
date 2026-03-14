@@ -8,6 +8,7 @@ export interface OrbEffectTarget {
 
     addNormalBall(): void;
     addExplosiveBall(): void;
+    addPierceBall(): void;
     setStickyPadel(): void;
     activateGuns(): void;
 }

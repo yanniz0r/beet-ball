@@ -40,7 +40,7 @@ export class Padel extends Phaser.GameObjects.Image
     declare body: Phaser.Physics.Arcade.StaticBody;
 
     isSticky: boolean = false;
-    gunsActive: boolean = true;
+    gunsActive: boolean = false;
     private shootLeft: boolean = true;
     private halfW: number;
     private canvasWidth: number;

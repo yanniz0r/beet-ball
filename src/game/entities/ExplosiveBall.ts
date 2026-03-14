@@ -18,8 +18,16 @@ export class ExplosiveBall extends Ball
 {
     constructor (scene: Phaser.Scene)
     {
-        super(scene, 0xff4400, 0xff8800);
+        super(scene);
         ensureExplosionTexture(scene);
+    }
+
+    getBallColor() { return 0xff4400; }
+    getTrailTint() { return 0xff8800; }
+
+    onBlockHit(block: Block, allBlocks: Block[]): void {
+        block.hit();
+        this.triggerExplosion(allBlocks);
     }
 
     /**

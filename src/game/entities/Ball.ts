@@ -1,4 +1,5 @@
 import { Padel } from "./Padel";
+import { Block } from "./Block";
 
 export const BALL_SPEED = 400;
 const BALL_MAX_SPEED = 900;
@@ -20,13 +21,14 @@ export class Ball extends Phaser.GameObjects.Arc
 {
     declare body: Phaser.Physics.Arcade.Body;
     protected trail: Phaser.GameObjects.Particles.ParticleEmitter;
-    private attachedTo: Phaser.GameObjects.Rectangle | null = null;
+    private attachedTo: Padel | null = null;
     protected currentSpeed: number = BALL_SPEED;
 
-    constructor (scene: Phaser.Scene, color = 0xffffff, trailTint = 0xaaddff)
+    constructor (scene: Phaser.Scene)
     {
         // Start on top of the paddle
-        super(scene, 0, 0, BALL_RADIUS, 0, 360, false, color);
+        super(scene, 0, 0, BALL_RADIUS, 0, 360, false);
+        this.setFillStyle(this.getBallColor());
 
         scene.add.existing(this);
         const physics = (scene as Phaser.Scene & { physics: Phaser.Physics.Arcade.ArcadePhysics }).physics
@@ -44,13 +46,16 @@ export class Ball extends Phaser.GameObjects.Arc
             lifespan: 250,
             scale: { start: 1.2, end: 0 },
             alpha: { start: 0.4, end: 0 },
-            tint: trailTint,
+            tint: this.getTrailTint(),
             frequency: 24,
             follow: this,
         });
         // Trail particles off until the ball is in motion
         this.trail.pause();
     }
+
+    getBallColor(): number { return 0xffffff; }
+    getTrailTint(): number { return 0xaaddff; }
 
     attachToPadel(padel: Padel) {
         this.attachedTo = padel;
@@ -103,6 +108,18 @@ export class Ball extends Phaser.GameObjects.Arc
             Math.sin(bounceAngle) * this.currentSpeed,
             -Math.abs(Math.cos(bounceAngle) * this.currentSpeed)
         );
+    }
+
+    onPadelHit(padel: Padel): void {
+        if (padel.isSticky) {
+            this.attachToPadel(padel);
+        } else {
+            this.reflectOffPadel(padel.x, padel.width);
+        }
+    }
+
+    onBlockHit(block: Block, _allBlocks: Block[]): void {
+        block.hit();
     }
 
     destroy(fromScene?: boolean): void {

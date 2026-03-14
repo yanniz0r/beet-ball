@@ -6,6 +6,7 @@ import { Block } from '../entities/Block';
 import { ToughBlock } from '../entities/ToughBlock';
 import { IndestructibleBlock } from '../entities/IndestructibleBlock';
 import { ExplosiveBall } from '../entities/ExplosiveBall';
+import { PierceBall } from '../entities/PierceBall';
 import { HeartsDisplay } from '../entities/HeartsDisplay';
 import { PlayerHealth } from '../entities/PlayerHealth';
 import { OrbSpawner } from '../entities/OrbSpawner';
@@ -131,15 +132,11 @@ export class Game extends Scene
         this.balls.push(newBall);
         this.physics.add.collider(newBall, this.padel, () =>
         {
-            if (this.padel.isSticky) {
-                newBall.attachToPadel(this.padel);
-            } else {
-                newBall.reflectOffPadel(this.padel.x, this.padel.width);
-            }
+            newBall.onPadelHit(this.padel);
         });
         for (const block of this.blocks) {
             this.physics.add.collider(newBall, block, () => {
-                block.hit();
+                newBall.onBlockHit(block, this.blocks);
             });
         }
     }
@@ -150,16 +147,11 @@ export class Game extends Scene
         this.balls.push(ball);
         this.physics.add.collider(ball, this.padel, () =>
         {
-            if (this.padel.isSticky) {
-                ball.attachToPadel(this.padel);
-            } else {
-                ball.reflectOffPadel(this.padel.x, this.padel.width);
-            }
+            ball.onPadelHit(this.padel);
         });
         for (const block of this.blocks) {
             this.physics.add.collider(ball, block, () => {
-                block.hit();
-                ball.triggerExplosion(this.blocks);
+                ball.onBlockHit(block, this.blocks);
             });
         }
     }
@@ -168,9 +160,22 @@ export class Game extends Scene
         this.padel.isSticky = true;
     }
 
+    addPierceBall() {
+        const ball = new PierceBall(this);
+        ball.attachToPadel(this.padel);
+        this.balls.push(ball);
+        this.physics.add.collider(ball, this.padel, () => {
+            ball.onPadelHit(this.padel);
+        });
+        for (const block of this.blocks) {
+            this.physics.add.overlap(ball, block, () => {
+                if (ball.active && block.active) ball.onBlockHit(block, this.blocks);
+            });
+        }
+    }
+
     activateGuns() {
         this.padel.gunsActive = true;
-        this.time.delayedCall(10000, () => { this.padel.gunsActive = false; });
     }
 
     killBall(ball: Ball) {
