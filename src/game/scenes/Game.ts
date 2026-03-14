@@ -1,6 +1,6 @@
 import { EventBus } from '../EventBus';
 import { Scene } from 'phaser';
-import { Padel } from '../entities/Padel';
+import { Padel, PADDLE_HEIGHT } from '../entities/Padel';
 import { Ball } from '../entities/Ball';
 import { Block } from '../entities/Block';
 import { ToughBlock } from '../entities/ToughBlock';
@@ -9,6 +9,7 @@ import { ExplosiveBall } from '../entities/ExplosiveBall';
 import { HeartsDisplay } from '../entities/HeartsDisplay';
 import { PlayerHealth } from '../entities/PlayerHealth';
 import { OrbSpawner } from '../entities/OrbSpawner';
+import { Bullet } from '../entities/Bullet';
 
 interface LevelData {
     blockWidth: number;
@@ -25,6 +26,7 @@ export class Game extends Scene
     padel: Padel;
     balls: Ball[] = [];
     blocks: Block[] = [];
+    private bullets: Bullet[] = [];
     private heartsDisplay: HeartsDisplay;
 
     public playerHealth: PlayerHealth;
@@ -62,9 +64,14 @@ export class Game extends Scene
 
         this.padel = new Padel(this, this.scale.width / 2, this.scale.height - 32);
 
-        // Fire ball on click
+        // Fire ball on click / shoot guns
         this.input.on('pointerdown', () => {
             this.balls.forEach(b => b.launch());
+            if (this.padel.gunsActive) {
+                const hw = this.padel.width / 2;
+                this.spawnBullet(-hw);
+                this.spawnBullet(hw);
+            }
         });
 
         
@@ -93,6 +100,8 @@ export class Game extends Scene
         this.padel.update();
         this.balls = this.balls.filter(b => b.active);
         this.balls.forEach(ball => ball.update());
+        this.bullets = this.bullets.filter(b => b.active);
+        this.bullets.forEach(b => b.update());
         this.blocks.forEach(block => block.update());
 
         const hasActiveBalls = this.balls.some(b => b.active);
@@ -150,6 +159,28 @@ export class Game extends Scene
 
     setStickyPadel() {
         this.padel.isSticky = true;
+    }
+
+    activateGuns() {
+        this.padel.gunsActive = true;
+        this.time.delayedCall(10000, () => { this.padel.gunsActive = false; });
+    }
+
+    private spawnBullet(offsetX: number) {
+        const bullet = new Bullet(
+            this,
+            this.padel.x + offsetX,
+            this.padel.y - PADDLE_HEIGHT / 2 - 6,
+        );
+        this.bullets.push(bullet);
+        for (const block of this.blocks) {
+            this.physics.add.overlap(bullet, block, () => {
+                if (bullet.active && block.active) {
+                    block.hit();
+                    bullet.destroy();
+                }
+            });
+        }
     }
 
     killBall(ball: Ball) {

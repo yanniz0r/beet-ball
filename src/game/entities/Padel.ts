@@ -39,6 +39,7 @@ export class Padel extends Phaser.GameObjects.Image
     declare body: Phaser.Physics.Arcade.StaticBody;
 
     isSticky: boolean = false;
+    gunsActive: boolean = false;
     private halfW: number;
     private canvasWidth: number;
 
@@ -65,5 +66,6 @@ export class Padel extends Phaser.GameObjects.Image
 
     resetEffects() {
         this.isSticky = false;
+        this.gunsActive = false;
     }
 }

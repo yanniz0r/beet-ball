@@ -9,6 +9,7 @@ export interface OrbEffectTarget {
     addNormalBall(): void;
     addExplosiveBall(): void;
     setStickyPadel(): void;
+    activateGuns(): void;
 }
 
 export abstract class Orb extends Phaser.GameObjects.Arc
