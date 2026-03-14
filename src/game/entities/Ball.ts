@@ -88,4 +88,9 @@ export class Ball extends Phaser.GameObjects.Arc
             -Math.abs(Math.cos(bounceAngle) * BALL_SPEED)
         );
     }
+
+    destroy(fromScene?: boolean): void {
+        this.trail.destroy(fromScene);
+        super.destroy(fromScene);
+    }
 }
