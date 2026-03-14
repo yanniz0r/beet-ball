@@ -7,7 +7,7 @@ import { Orb, OrbEffectTarget } from "./Orb";
 import { StickyPadelOrb } from "./StickyPadelOrb";
 import { Padel } from "./Padel";
 
-const ORB_SPAWN_CHANCE = 1;
+const ORB_SPAWN_CHANCE = 0.2;
 
 type OrbFactory = (scene: Phaser.Scene, x: number, y: number) => Orb;
 
