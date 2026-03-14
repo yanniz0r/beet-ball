@@ -5,6 +5,7 @@ export class Padel extends Phaser.GameObjects.Rectangle
 {
     declare body: Phaser.Physics.Arcade.StaticBody;
 
+    isSticky: boolean = false;
     private halfW: number;
     private canvasWidth: number;
 
@@ -25,5 +26,9 @@ export class Padel extends Phaser.GameObjects.Rectangle
         this.x = Phaser.Math.Clamp(mouseX, this.halfW, this.canvasWidth - this.halfW);
         // Sync the static physics body to the new visual position
         this.body.reset(this.x, this.y);
+    }
+
+    resetEffects() {
+        this.isSticky = false;
     }
 }

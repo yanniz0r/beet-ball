@@ -4,9 +4,10 @@ import { HealthOrb } from "./HealthOrb";
 import { NewBallOrb } from "./NewBallOrb";
 import { NewExplosiveBallOrb } from "./NewExplosiveBallOrb";
 import { Orb, OrbEffectTarget } from "./Orb";
+import { StickyPadelOrb } from "./StickyPadelOrb";
 import { Padel } from "./Padel";
 
-const ORB_SPAWN_CHANCE = 0.1;
+const ORB_SPAWN_CHANCE = 1;
 
 type OrbFactory = (scene: Phaser.Scene, x: number, y: number) => Orb;
 
@@ -19,6 +20,7 @@ const ORB_TABLE: OrbEntry[] = [
     { weight: 60, create: (scene, x, y) => new HealthOrb(scene, x, y) },
     { weight: 40, create: (scene, x, y) => new NewBallOrb(scene, x, y) },
     { weight: 10, create: (scene, x, y) => new NewExplosiveBallOrb(scene, x, y) },
+    { weight: 20, create: (scene, x, y) => new StickyPadelOrb(scene, x, y) },
 ];
 
 export class OrbSpawner {

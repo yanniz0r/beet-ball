@@ -100,6 +100,7 @@ export class Game extends Scene
         if (!hasActiveBalls) {
             this.balls = [];
             this.playerHealth.deduct();
+            this.padel.resetEffects();
             if (this.playerHealth.value <= 0) {
                 this.scene.start('GameOver');
             } else {
@@ -114,7 +115,11 @@ export class Game extends Scene
         this.balls.push(newBall);
         this.physics.add.collider(newBall, this.padel, () =>
         {
-            newBall.reflectOffPadel(this.padel.x, this.padel.width);
+            if (this.padel.isSticky) {
+                newBall.attachToPadel(this.padel);
+            } else {
+                newBall.reflectOffPadel(this.padel.x, this.padel.width);
+            }
         });
         for (const block of this.blocks) {
             this.physics.add.collider(newBall, block, () => {
@@ -129,7 +134,11 @@ export class Game extends Scene
         this.balls.push(ball);
         this.physics.add.collider(ball, this.padel, () =>
         {
-            ball.reflectOffPadel(this.padel.x, this.padel.width);
+            if (this.padel.isSticky) {
+                ball.attachToPadel(this.padel);
+            } else {
+                ball.reflectOffPadel(this.padel.x, this.padel.width);
+            }
         });
         for (const block of this.blocks) {
             this.physics.add.collider(ball, block, () => {
@@ -137,6 +146,10 @@ export class Game extends Scene
                 ball.triggerExplosion(this.blocks);
             });
         }
+    }
+
+    setStickyPadel() {
+        this.padel.isSticky = true;
     }
 
     killBall(ball: Ball) {
